@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Bank Secure</title>
+  <style>
+    /* CSS glassmorphism completo igual que antes */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+      background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+      background-size: 400% 400%;
+      animation: gradientBG 15s ease infinite;
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+    .dashboard-container {
+      width: 95%; max-width: 1400px; background: rgba(255,255,255,0.95); backdrop-filter: blur(20px);
+      border-radius: 25px; box-shadow: 0 25px 50px rgba(0,0,0,0.3); padding: 40px; position: relative; overflow: hidden;
+    }
+    .dashboard-container::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 5px;
+      background: linear-gradient(90deg, #007bff, #23d5ab, #e73c7e); animation: gradientBorder 3s ease infinite; }
+    @keyframes gradientBorder { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+    .header { text-align: center; margin-bottom: 40px; }
+    .welcome-title { font-size: 36px; background: linear-gradient(45deg, #333, #007bff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 10px; font-weight: 700; }
+    .balance-card { background: linear-gradient(135deg, #28a745, #20c997); color: white; padding: 30px; border-radius: 20px; text-align: center; margin: 20px 0; box-shadow: 0 15px 35px rgba(40,167,69,0.4); }
+    .balance-amount { font-size: 48px; font-weight: 700; margin-bottom: 10px; }
+    .account-number { font-size: 18px; opacity: 0.9; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; margin: 40px 0; }
+    .stat-card { background: rgba(255,255,255,0.8); backdrop-filter: blur(10px); border-radius: 20px; padding: 30px; text-align: center; border: 1px solid rgba(255,255,255,0.3); transition: all 0.3s ease; position: relative; overflow: hidden; }
+    .stat-card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+    .action-buttons { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin: 40px 0; }
+    .btn { padding: 18px 40px; border: none; border-radius: 15px; font-size: 18px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; transition: all 0.3s ease; position: relative; overflow: hidden; }
+    .btn-primary { background: linear-gradient(45deg, #007bff, #0056b3); color: white; box-shadow: 0 10px 25px rgba(0,123,255,0.4); }
+    .btn-success { background: linear-gradient(45deg, #28a745, #20c997); color: white; box-shadow: 0 10px 25px rgba(40,167,69,0.4); }
+    .btn-danger { background: linear-gradient(45deg, #dc3545, #c82333); color: white; box-shadow: 0 10px 25px rgba(220,53,69,0.4); }
+    .btn:hover { transform: translateY(-3px); box-shadow: 0 15px 35px rgba(0,0,0,0.3); }
+    .admin-badge { background: linear-gradient(45deg, #6f42c1, #e83e8c); color: white; padding: 8px 20px; border-radius: 25px; font-size: 14px; font-weight: 600; display: inline-block; margin: 10px 0; }
+    .flash-messages { margin-bottom: 20px; text-align: center; }
+    .alert { padding: 15px; border-radius: 10px; margin: 10px 0; font-weight: 500; }
+    .alert-success { background: rgba(40,167,69,0.2); color: #28a745; border: 1px solid rgba(40,167,69,0.3); }
+    .alert-error { background: rgba(220,53,69,0.2); color: #dc3545; border: 1px solid rgba(220,53,69,0.3); }
+  </style>
+</head>
+<body>
+  <div class="dashboard-container">
+    <div class="flash-messages">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ 'success' if category == 'success' else 'error' }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+    </div>
+
+    <div class="header">
+      <h1 class="welcome-title">¡Hola, {{ session.username }}! 👋</h1>
+      {% if session.role == 'admin' %}
+        <div class="admin-badge">👑 ADMINISTRADOR</div>
+      {% endif %}
+    </div>
+
+    <div class="balance-card">
+      <div class="account-number">Cuenta: {{ account[3] }}</div>
+      <div class="balance-amount">${{ "%.2f"|format(account[2]|float) }}</div>
+      <div style="font-size: 18px;">Saldo disponible</div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div style="font-size: 48px;">🔐</div>
+        <div style="font-size: 24px; font-weight: 700;">Argon2 + TOTP</div>
+        <div>Autenticación 2FA</div>
+      </div>
+      <div class="stat-card">
+        <div style="font-size: 48px;">💳</div>
+        <div style="font-size: 24px; font-weight: 700;">{{ account[3][:8] }}...</div>
+        <div>Tu cuenta bancaria</div>
+      </div>
+      <div class="stat-card">
+        <div style="font-size: 48px;">🛡️</div>
+        <div style="font-size: 24px; font-weight: 700;">SQL Seguro</div>
+        <div>Anti-injection</div>
+      </div>
+    </div>
+
+    <div class="action-buttons">
+      <a href="/transfer" class="btn btn-primary">💸 Transferir Dinero</a>
+      <a href="/accounts" class="btn btn-success">📊 Mis Movimientos</a>
+      <a href="/setup-totp" class="btn btn-primary">🔐 Configurar 2FA</a>
+      {% if session.role == 'admin' %}
+        <a href="/admin" class="btn btn-primary">👑 Panel Admin</a>
+      {% endif %}
+      <a href="/logout" class="btn btn-danger">🚪 Cerrar Sesión</a>
+      <form action="/delete-account" method="POST" style="display: inline;">
+        <input type="hidden" name="confirm" value="yes">
+        <button type="submit" class="btn btn-danger" onclick="return confirm('¿Eliminar cuenta PERMANENTEMENTE? Perderás todo tu saldo.')">🗑️ Eliminar Cuenta</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

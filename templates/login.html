@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bank Secure - Iniciar Sesión</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+      background-size: 400% 400%;
+      animation: gradientBG 15s ease infinite;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .login-container {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(20px);
+      border-radius: 25px;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+      padding: 50px 40px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .login-container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, #28a745, #007bff, #ffc107, #dc3545);
+      animation: gradientBorder 4s ease infinite;
+    }
+    @keyframes gradientBorder {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    .logo {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .logo h1 {
+      font-size: 36px;
+      background: linear-gradient(45deg, #28a745, #007bff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 800;
+      letter-spacing: -1px;
+    }
+    .logo p {
+      color: #666;
+      font-size: 16px;
+      margin-top: 5px;
+    }
+    .form-toggle {
+      display: flex;
+      background: rgba(255,255,255,0.8);
+      border-radius: 50px;
+      padding: 5px;
+      margin-bottom: 30px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.3);
+    }
+    .toggle-btn {
+      flex: 1;
+      padding: 12px 20px;
+      border: none;
+      background: none;
+      border-radius: 45px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 15px;
+    }
+    .toggle-btn.active {
+      background: linear-gradient(45deg, #007bff, #0056b3);
+      color: white;
+      box-shadow: 0 5px 15px rgba(0,123,255,0.4);
+    }
+    .form-section {
+      display: none;
+    }
+    .form-section.active {
+      display: block;
+    }
+    .input-group {
+      position: relative;
+      margin-bottom: 25px;
+    }
+    .input-group input {
+      width: 100%;
+      padding: 18px 20px;
+      font-size: 16px;
+      background: rgba(255,255,255,0.9);
+      border: 2px solid rgba(0,0,0,0.1);
+      border-radius: 15px;
+      outline: none;
+      color: #333;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(5px);
+    }
+    .input-group input:focus {
+      border-color: #007bff;
+      box-shadow: 0 10px 25px rgba(0,123,255,0.2);
+      transform: translateY(-2px);
+    }
+    .input-group label {
+      position: absolute;
+      top: 18px;
+      left: 20px;
+      font-size: 16px;
+      color: #999;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      background: white;
+      padding: 0 8px;
+      font-weight: 500;
+    }
+    .input-group input:focus ~ label,
+    .input-group input:valid ~ label {
+      top: -8px;
+      left: 15px;
+      font-size: 13px;
+      color: #007bff;
+      font-weight: 600;
+    }
+    .curp-info {
+      background: linear-gradient(135deg, rgba(0,123,255,0.1), rgba(0,123,255,0.05));
+      border: 2px dashed rgba(0,123,255,0.3);
+      border-radius: 12px;
+      padding: 15px;
+      margin-top: 10px;
+      font-size: 14px;
+      color: #007bff;
+    }
+    .btn {
+      width: 100%;
+      padding: 18px;
+      border: none;
+      border-radius: 15px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 15px;
+    }
+    .btn-primary {
+      background: linear-gradient(45deg, #007bff, #0056b3);
+      color: white;
+      box-shadow: 0 10px 25px rgba(0,123,255,0.4);
+    }
+    .btn-success {
+      background: linear-gradient(45deg, #28a745, #20c997);
+      color: white;
+      box-shadow: 0 10px 25px rgba(40,167,69,0.4);
+    }
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+    }
+    .flash-messages {
+      margin-bottom: 25px;
+      text-align: center;
+    }
+    .alert {
+      padding: 15px 20px;
+      border-radius: 12px;
+      margin-bottom: 15px;
+      font-weight: 500;
+    }
+    .alert-success {
+      background: rgba(40,167,69,0.2);
+      color: #28a745;
+      border: 1px solid rgba(40,167,69,0.3);
+    }
+    .alert-error {
+      background: rgba(220,53,69,0.2);
+      color: #dc3545;
+      border: 1px solid rgba(220,53,69,0.3);
+    }
+    .admin-login {
+      text-align: center;
+      margin-top: 25px;
+      padding-top: 25px;
+      border-top: 1px solid rgba(0,0,0,0.1);
+    }
+    .admin-login p {
+      color: #666;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+    @media (max-width: 480px) {
+      .login-container { margin: 10px; padding: 40px 25px; }
+      .logo h1 { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <div class="flash-messages">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ 'success' if category == 'success' else 'error' }}">
+              {{ message }}
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+    </div>
+
+    <div class="logo">
+      <h1>🏦 Bank Secure</h1>
+      <p>Banco Digital Seguro con 2FA</p>
+    </div>
+
+    <div class="form-toggle">
+      <button class="toggle-btn active" onclick="showForm('login')">Iniciar Sesión</button>
+      <button class="toggle-btn" onclick="showForm('register')">Registrarse</button>
+    </div>
+
+    <!-- FORM LOGIN -->
+    <div id="loginForm" class="form-section active">
+      <form action="/login" method="POST">
+        <div class="input-group">
+          <input type="text" name="username" required>
+          <label>👤 Usuario</label>
+        </div>
+        <div class="input-group">
+          <input type="password" name="password" required>
+          <label>🔒 Contraseña</label>
+        </div>
+        <button type="submit" class="btn btn-primary">🚀 Iniciar Sesión</button>
+      </form>
+    </div>
+
+    <!-- FORM REGISTRO -->
+    <div id="registerForm" class="form-section">
+      <form action="/register" method="POST">
+        <div class="input-group">
+          <input type="text" name="username" required>
+          <label>👤 Nombre de usuario</label>
+        </div>
+        <div class="input-group">
+          <input type="email" name="email" required>
+          <label>📧 Email</label>
+        </div>
+        <div class="input-group">
+          <input type="text" name="curp" maxlength="18" required>
+          <label>🆔 CURP (18 caracteres)</label>
+          <div class="curp-info">
+            Ejemplo: GOME900101HDFMLR08
+          </div>
+        </div>
+        <div class="input-group">
+          <input type="password" name="password" required minlength="6">
+          <label>🔒 Contraseña (mín. 6 chars)</label>
+        </div>
+        <button type="submit" class="btn btn-success">✅ Crear Cuenta</button>
+      </form>
+    </div>
+
+
+  <script>
+    function showForm(formType) {
+      // Ocultar todos los formularios
+      document.querySelectorAll('.form-section').forEach(fs => fs.classList.remove('active'));
+      document.querySelectorAll('.toggle-btn').forEach(btn => btn.classList.remove('active'));
+      
+      // Mostrar formulario seleccionado
+      document.getElementById(formType + 'Form').classList.add('active');
+      event.target.classList.add('active');
+    }
+
+
+    // Auto-uppercase CURP
+    document.querySelector('input[name="curp"]').addEventListener('input', function(e) {
+      this.value = this.value.toUpperCase();
+    });
+  </script>
+</body>
+</html>

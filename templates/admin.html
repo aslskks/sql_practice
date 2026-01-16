@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Admin - Bank Secure</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: linear-gradient(-45deg, #667eea, #764ba2, #f093fb, #f5576c);
+      background-size: 400% 400%;
+      animation: gradientBG 15s ease infinite;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+    }
+    @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+    .admin-container { width: 95%; max-width: 1600px; margin: 20px auto; background: rgba(255,255,255,0.95); backdrop-filter: blur(20px); border-radius: 25px; box-shadow: 0 25px 50px rgba(0,0,0,0.3); overflow: hidden; }
+    .admin-header { background: linear-gradient(135deg, #6f42c1, #e83e8c, #f093fb); color: white; padding: 40px; text-align: center; position: relative; }
+    .admin-header::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 6px; background: linear-gradient(90deg, #ffd700, #ffed4e, #ffd700); animation: gradientBorder 3s ease infinite; }
+    @keyframes gradientBorder { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+    .admin-title { font-size: 42px; font-weight: 800; margin-bottom: 10px; text-shadow: 0 2px 10px rgba(0,0,0,0.3); }
+    .admin-subtitle { font-size: 20px; opacity: 0.95; }
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 25px; padding: 40px; background: rgba(255,255,255,0.7); margin: 0 40px 40px; border-radius: 20px; backdrop-filter: blur(10px); }
+    .stat-card { background: rgba(255,255,255,0.95); padding: 30px; border-radius: 20px; text-align: center; border: 1px solid rgba(255,255,255,0.5); transition: all 0.3s ease; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+    .stat-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+    .stat-number { font-size: 40px; font-weight: 800; background: linear-gradient(45deg, #6f42c1, #e83e8c); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px; }
+    .stat-label { color: #666; font-size: 16px; font-weight: 600; }
+    .content-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; padding: 0 40px 40px; }
+    .table-container { background: rgba(255,255,255,0.9); border-radius: 25px; padding: 35px; backdrop-filter: blur(10px); box-shadow: 0 15px 40px rgba(0,0,0,0.15); overflow: hidden; }
+    .table-title { font-size: 26px; color: #333; margin-bottom: 30px; font-weight: 700; display: flex; align-items: center; gap: 15px; }
+    .create-user-btn { margin-left: auto; padding: 12px 25px; background: linear-gradient(45deg, #28a745, #20c997); color: white; border: none; border-radius: 25px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; font-size: 14px; }
+    .create-user-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(40,167,69,0.4); }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
+    th { background: linear-gradient(135deg, #6f42c1, #e83e8c); color: white; padding: 18px 15px; text-align: left; font-weight: 700; font-size: 14px; letter-spacing: 0.5px; }
+    td { padding: 18px 15px; border-bottom: 1px solid #f0f0f0; vertical-align: middle; }
+    tr:hover { background: rgba(111,66,193,0.05); transform: scale(1.01); }
+    .status-badge { padding: 6px 15px; border-radius: 25px; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+    .status-active { background: linear-gradient(45deg, #28a745, #20c997); color: white; }
+    .status-banned { background: linear-gradient(45deg, #dc3545, #c82333); color: white; }
+    .status-admin { background: linear-gradient(45deg, #ffd700, #ffed4e); color: #333; }
+    .action-btn { padding: 8px 18px; border: none; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; margin: 0 5px; text-decoration: none; display: inline-block; }
+    .ban-btn { background: linear-gradient(45deg, #dc3545, #c82333); color: white; }
+    .unban-btn { background: linear-gradient(45deg, #28a745, #20c997); color: white; }
+    .action-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
+    .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; backdrop-filter: blur(5px); }
+    .modal-content { background: rgba(255,255,255,0.95); margin: 5% auto; width: 90%; max-width: 500px; border-radius: 25px; padding: 40px; backdrop-filter: blur(20px); box-shadow: 0 25px 50px rgba(0,0,0,0.4); position: relative; animation: modalSlide 0.3s ease; }
+    @keyframes modalSlide { from { transform: translateY(-50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .close-modal { position: absolute; top: 20px; right: 25px; font-size: 30px; cursor: pointer; color: #999; font-weight: bold; }
+    .close-modal:hover { color: #dc3545; }
+    .input-group { position: relative; margin-bottom: 25px; }
+    .input-group input { width: 100%; padding: 18px 20px; font-size: 16px; background: rgba(255,255,255,0.9); border: 2px solid rgba(0,0,0,0.1); border-radius: 15px; outline: none; color: #333; font-weight: 500; transition: all 0.3s ease; }
+    .input-group input:focus { border-color: #007bff; box-shadow: 0 10px 25px rgba(0,123,255,0.2); transform: translateY(-2px); }
+    .action-buttons { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; padding: 50px 40px; background: rgba(255,255,255,0.8); margin: 0 40px; border-radius: 25px; backdrop-filter: blur(10px); }
+    .btn { padding: 18px 40px; border: none; border-radius: 15px; font-size: 17px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block; transition: all 0.3s ease; }
+    .btn-primary { background: linear-gradient(45deg, #007bff, #0056b3); color: white; box-shadow: 0 10px 25px rgba(0,123,255,0.4); }
+    .btn-danger { background: linear-gradient(45deg, #dc3545, #c82333); color: white; box-shadow: 0 10px 25px rgba(220,53,69,0.4); }
+    .btn:hover { transform: translateY(-3px); box-shadow: 0 15px 35px rgba(0,0,0,0.3); }
+    .flash-messages { padding: 25px 40px; text-align: center; }
+    .alert { padding: 18px 25px; border-radius: 15px; margin-bottom: 15px; font-weight: 600; max-width: 700px; margin: 0 auto 20px; }
+    .alert-success { background: rgba(40,167,69,0.2); color: #28a745; border: 2px solid rgba(40,167,69,0.3); }
+    .alert-error { background: rgba(220,53,69,0.2); color: #dc3545; border: 2px solid rgba(220,53,69,0.3); }
+    .balance-positive { color: #28a745; font-weight: 700; }
+    .balance-negative { color: #dc3545; font-weight: 700; }
+    @media (max-width: 768px) { .content-grid { grid-template-columns: 1fr; gap: 25px; } .stats-row { grid-template-columns: 1fr; } .table-container { padding: 25px; } }
+  </style>
+</head>
+<body>
+  <div class="admin-container">
+    <div class="flash-messages">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ 'success' if category == 'success' else 'error' }}">
+              {{ message }}
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+    </div>
+
+    <div class="admin-header">
+      <h1 class="admin-title">👑 Panel de Administración</h1>
+      <p class="admin-subtitle">Sistema Bancario Completo - Gestión Total</p>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-number">{{ users|length }}</div>
+        <div class="stat-label">👥 Total Usuarios</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">{{ accounts|length }}</div>
+        <div class="stat-label">🏦 Total Cuentas</div>
+      </div>
+      <div class="stat-card">
+        {% set total_balance = 0 %}
+        {% for acc in accounts %}
+          {% set total_balance = total_balance + (acc[2]|float) %}
+        {% endfor %}
+        <div class="stat-number">${{ "%.2f"|format(total_balance) }}</div>
+        <div class="stat-label">💰 Balance Total</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">{{ session.username }}</div>
+        <div class="stat-label">👑 Admin Actual</div>
+      </div>
+    </div>
+
+    <div class="content-grid">
+      <!-- GESTIÓN USUARIOS -->
+      <div class="table-container">
+        <h2 class="table-title">
+          👥 Gestión de Usuarios
+          <button class="create-user-btn" onclick="showCreateUserModal()">➕ Crear Usuario</button>
+        </h2>
+
+        <div id="createUserModal" class="modal">
+          <div class="modal-content">
+            <span class="close-modal" onclick="hideCreateUserModal()">&times;</span>
+            <h3>👤 Crear Nuevo Usuario</h3>
+            <form method="POST" action="/admin/create-user">
+              <div class="input-group">
+                <input type="text" name="username" placeholder="Nombre de usuario" required>
+                <label>Nombre de usuario</label>
+              </div>
+              <div class="input-group">
+                <input type="email" name="email" placeholder="email@ejemplo.com" required>
+                <label>Email</label>
+              </div>
+              <div class="input-group">
+                <input type="text" name="curp" placeholder="GOME900101HDFMLR08" maxlength="18" required>
+                <label>CURP (18 caracteres)</label>
+              </div>
+              <div class="input-group">
+                <input type="password" name="password" placeholder="Contraseña segura" required minlength="6">
+                <label>Contraseña</label>
+              </div>
+              <div style="display:flex; gap:15px; margin-top:25px;">
+                <button type="submit" class="btn btn-primary" style="flex:1;">✅ Crear Usuario</button>
+                <button type="button" class="btn btn-danger" style="flex:1;" onclick="hideCreateUserModal()">❌ Cancelar</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th><th>Usuario</th><th>CURP</th><th>Email</th><th>Rol</th><th>Estado</th><th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for user in users %}
+            <tr>
+              <td><strong>{{ user[0] }}</strong></td>
+              <td>{{ user[1] }}</td>
+              <td style="font-family: monospace; font-size: 13px;">{{ user[3] or 'N/A' }}</td>
+              <td>{{ user[2] or 'N/A' }}</td>
+              <td><span class="status-badge status-{{ 'admin' if user[4] == 'admin' else 'user' }}">{{ user[4] or 'user' }}</span></td>
+              <td>
+                {% if user[5] %}
+                  <span class="status-badge status-banned">🚫 BANEADO</span>
+                  <br><small>{{ user[6] or '' }}</small>
+                {% else %}
+                  <span class="status-badge status-active">✅ ACTIVO</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if not user[5] and user[4] != 'admin' %}
+                  <form method="POST" action="/admin/ban/{{ user[0] }}" style="display:inline;">
+                    <button type="submit" class="action-btn ban-btn" onclick="return confirm('¿Banear a {{ user[1] }}?')">🚫 Ban</button>
+                  </form>
+                {% elif user[5] %}
+                  <form method="POST" action="/admin/unban/{{ user[0] }}" style="display:inline;">
+                    <button type="submit" class="action-btn unban-btn" onclick="return confirm('¿Desbanear a {{ user[1] }}?')">✅ Desban</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- GESTIÓN CUENTAS -->
+      <div class="table-container">
+        <h2 class="table-title">🏦 Gestión de Cuentas</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th><th>Cuenta</th><th>Usuario</th><th>Saldo</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for acc in accounts %}
+            <tr>
+              <td>{{ acc[0] }}</td>
+              <td><strong>{{ acc[3] }}</strong></td>
+              <td>{{ acc[4] }}</td>
+              <td class="{{ 'balance-positive' if acc[2]|float > 0 else 'balance-negative' }}">
+                ${{ "%.2f"|format(acc[2]|float) }}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="action-buttons">
+      <a href="/dashboard" class="btn btn-primary">🏠 Dashboard</a>
+      <a href="/transfer" class="btn btn-primary">💸 Transferencias</a>
+      <a href="/accounts" class="btn btn-primary">📊 Movimientos</a>
+      <a href="/logout" class="btn btn-danger">🚪 Cerrar Sesión</a>
+    </div>
+  </div>
+
+  <script>
+    function showCreateUserModal() { document.getElementById('createUserModal').style.display = 'block'; document.body.style.overflow = 'hidden'; }
+    function hideCreateUserModal() { document.getElementById('createUserModal').style.display = 'none'; document.body.style.overflow = 'auto'; }
+    window.onclick = function(event) { if (event.target.classList.contains('modal')) hideCreateUserModal(); }
+  </script>
+</body>
+</html>

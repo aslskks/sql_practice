@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verificar 2FA - Bank Secure</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+      background-size: 400% 400%;
+      animation: gradientBG 15s ease infinite;
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .totp-container {
+      width: 90%;
+      max-width: 450px;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(20px);
+      border-radius: 25px;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+      padding: 50px 40px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .totp-container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, #ffc107, #fd7e14, #dc3545);
+      animation: gradientBorder 3s ease infinite;
+    }
+    @keyframes gradientBorder {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    .totp-title {
+      font-size: 32px;
+      background: linear-gradient(45deg, #ffc107, #fd7e14);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 15px;
+      font-weight: 700;
+    }
+    .totp-subtitle {
+      color: #666;
+      font-size: 18px;
+      margin-bottom: 40px;
+      line-height: 1.5;
+    }
+    .code-input-section {
+      background: rgba(255,255,255,0.9);
+      border: 3px solid rgba(255,193,7,0.3);
+      border-radius: 20px;
+      padding: 40px;
+      margin: 30px 0;
+      backdrop-filter: blur(10px);
+    }
+    .code-input-group {
+      position: relative;
+      margin-bottom: 30px;
+    }
+    .code-input {
+      width: 100%;
+      padding: 20px;
+      font-size: 36px;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 15px;
+      background: linear-gradient(135deg, rgba(255,193,7,0.1), rgba(255,193,7,0.05));
+      border: 3px solid rgba(255,193,7,0.4);
+      border-radius: 15px;
+      outline: none;
+      color: #333;
+      font-family: 'Courier New', monospace;
+      text-transform: uppercase;
+      transition: all 0.3s ease;
+      box-shadow: 0 10px 25px rgba(255,193,7,0.2);
+    }
+    .code-input:focus {
+      border-color: #ffc107;
+      box-shadow: 0 15px 35px rgba(255,193,7,0.4);
+      transform: scale(1.02);
+    }
+    .code-input::placeholder {
+      letter-spacing: normal;
+      font-size: 18px;
+      color: #999;
+    }
+    .timer-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      margin: 20px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 700;
+      color: white;
+      background: conic-gradient(#28a745 0deg, #28a745 0deg, #dc3545 0deg);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      animation: timerRotate 30s linear infinite;
+      position: relative;
+    }
+    @keyframes timerRotate {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .timer-fill {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.95);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: #28a745;
+      font-weight: 600;
+    }
+    .timer-label {
+      color: #666;
+      font-size: 16px;
+      margin-top: 15px;
+    }
+    .app-reminder {
+      background: linear-gradient(135deg, rgba(255,193,7,0.1), rgba(255,193,7,0.05));
+      border: 2px dashed rgba(255,193,7,0.4);
+      border-radius: 12px;
+      padding: 20px;
+      margin: 25px 0;
+    }
+    .app-reminder h3 {
+      color: #fd7e14;
+      margin-bottom: 10px;
+      font-size: 18px;
+    }
+    .action-buttons {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 30px;
+    }
+    .btn {
+      padding: 15px 35px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-primary {
+      background: linear-gradient(45deg, #007bff, #0056b3);
+      color: white;
+      box-shadow: 0 8px 20px rgba(0,123,255,0.4);
+    }
+    .btn-warning {
+      background: linear-gradient(45deg, #ffc107, #fd7e14);
+      color: #333;
+      box-shadow: 0 8px 20px rgba(255,193,7,0.4);
+      font-weight: 700;
+    }
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 25px rgba(0,0,0,0.3);
+    }
+    .flash-messages {
+      margin-bottom: 25px;
+    }
+    .alert {
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      font-weight: 500;
+    }
+    .alert-error {
+      background: rgba(220,53,69,0.1);
+      color: #dc3545;
+      border: 1px solid rgba(220,53,69,0.3);
+    }
+    .alert-success {
+      background: rgba(40,167,69,0.1);
+      color: #28a745;
+      border: 1px solid rgba(40,167,69,0.3);
+    }
+  </style>
+</head>
+<body>
+  <div class="totp-container">
+    <h1 class="totp-title">🔐 Verificar 2FA</h1>
+    <p class="totp-subtitle">
+      Ingresa el código de 6 dígitos de tu aplicación autenticadora
+    </p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-messages">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ 'success' if category == 'success' else 'error' }}">
+              {{ message }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <form action="/totp-submit" method="POST">
+      <div class="code-input-section">
+        <div class="code-input-group">
+          <input 
+            type="text" 
+            name="totp_code" 
+            class="code-input" 
+            placeholder="123456"
+            maxlength="6"
+            pattern="[0-9]{6}"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            required
+          >
+          <label>Código TOTP (6 dígitos)</label>
+        </div>
+
+        <div class="timer-circle">
+          <div class="timer-fill">
+            <div>30s</div>
+          </div>
+        </div>
+        <p class="timer-label">⏰ Tiempo restante para el próximo código</p>
+
+        <div class="app-reminder">
+          <h3>📱 Apps recomendadas:</h3>
+          <p><strong>Google Authenticator</strong>, <strong>Authy</strong>, <strong>Microsoft Authenticator</strong></p>
+        </div>
+      </div>
+
+      <div class="action-buttons">
+        <button type="submit" class="btn btn-warning">✅ Verificar Código</button>
+        <a href="/dashboard" class="btn btn-primary">🏠 Cancelar</a>
+      </div>
+    </form>
+  </div>
+</body>
+</html>
