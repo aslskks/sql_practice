@@ -86,7 +86,7 @@ def init_bank():
         admin_hash = argon2.hash(open("key.txt", "r").read().encode())
         cur.execute("INSERT INTO users (username, password_hash, role, curp) VALUES ('admin', ?, 'admin', 'ADMINGO001231HDFMLR00')", (admin_hash,))
         admin_id = cur.lastrowid
-        account_num = "MX99ADMIN000001"
+        account_num = "MX99ADMIN78129345"
         
         # ✅ CAMBIO: Admin también $0
         cur.execute("INSERT INTO accounts (user_id, account_number, balance) VALUES (?, ?, 0.00)", (admin_id, account_num))
